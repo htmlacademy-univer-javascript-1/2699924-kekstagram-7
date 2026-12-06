@@ -1395,3 +1395,20 @@ main {
 .hidden {
   display: none;
 }
+
+
+/* Слайдер настройки эффектов */
+
+.effect-level__slider {
+  width: 250px;
+  margin: 0 auto;
+  top: 14px;
+}
+
+.effect-level__value {
+  display: none;
+}
+
+.effect-level.hidden {
+  display: none;
+}

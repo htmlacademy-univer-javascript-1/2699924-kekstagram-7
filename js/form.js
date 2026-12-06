@@ -2,20 +2,86 @@ const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
 
-const pristine = new window.Pristine(
-  uploadForm,
-  {
-    classTo: 'img-upload__field-wrapper',
-    errorClass: 'has-danger',
-    successClass: 'has-success',
-    errorTextParent: 'img-upload__field-wrapper',
-    errorTextTag: 'div',
-    errorTextClass: 'pristine-error-text'
+const scaleSmallerButton = uploadForm.querySelector('.scale__control--smaller');
+const scaleBiggerButton = uploadForm.querySelector('.scale__control--bigger');
+const scaleValueField = uploadForm.querySelector('.scale__control--value');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+
+const effectsList = uploadForm.querySelector('.effects__list');
+const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
+const effectLevelSlider = uploadForm.querySelector('.effect-level__slider');
+const effectLevelValue = uploadForm.querySelector('.effect-level__value');
+
+const SCALE_STEP = 25;
+const SCALE_MIN = 25;
+const SCALE_MAX = 100;
+const SCALE_DEFAULT = 100;
+
+const EFFECTS = {
+  none: {
+    filter: 'none',
+    min: 0,
+    max: 100,
+    step: 1,
+    start: 100,
+    unit: ''
+  },
+  chrome: {
+    filter: 'grayscale',
+    min: 0,
+    max: 1,
+    step: 0.1,
+    start: 1,
+    unit: ''
+  },
+  sepia: {
+    filter: 'sepia',
+    min: 0,
+    max: 1,
+    step: 0.1,
+    start: 1,
+    unit: ''
+  },
+  marvin: {
+    filter: 'invert',
+    min: 0,
+    max: 100,
+    step: 1,
+    start: 100,
+    unit: '%'
+  },
+  phobos: {
+    filter: 'blur',
+    min: 0,
+    max: 3,
+    step: 0.1,
+    start: 3,
+    unit: 'px'
+  },
+  heat: {
+    filter: 'brightness',
+    min: 1,
+    max: 3,
+    step: 0.1,
+    start: 3,
+    unit: ''
   }
-);
+};
+
+const pristine = new window.Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'has-danger',
+  successClass: 'has-success',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'pristine-error-text'
+});
+
+// Хэштеги
 
 const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
 
@@ -51,6 +117,132 @@ pristine.addValidator(
   'Один и тот же хэш-тег нельзя указывать дважды.'
 );
 
+// Масштаб изображения
+
+let currentScale = SCALE_DEFAULT;
+
+const updateScale = () => {
+  scaleValueField.value = `${currentScale}%`;
+  previewImage.style.transform = `scale(${currentScale / 100})`;
+};
+
+const onScaleSmallerClick = () => {
+  if (currentScale > SCALE_MIN) {
+    currentScale -= SCALE_STEP;
+    updateScale();
+  }
+};
+
+const onScaleBiggerClick = () => {
+  if (currentScale < SCALE_MAX) {
+    currentScale += SCALE_STEP;
+    updateScale();
+  }
+};
+
+// Эффекты изображения
+
+const getSelectedEffect = () => {
+  const selectedEffect = uploadForm.querySelector(
+    '.effects__radio:checked'
+  );
+
+  return selectedEffect ? selectedEffect.value : 'none';
+};
+
+const applyEffect = (effectName, value) => {
+  const effect = EFFECTS[effectName];
+
+  if (effectName === 'none') {
+    previewImage.style.filter = 'none';
+    return;
+  }
+
+  previewImage.style.filter =
+    `${effect.filter}(${value}${effect.unit})`;
+};
+
+const resetEffect = () => {
+  const effect = EFFECTS.none;
+
+  effectLevel.classList.add('hidden');
+  effectLevelValue.value = effect.start;
+  previewImage.style.filter = 'none';
+
+  effectLevelSlider.noUiSlider.updateOptions({
+    range: {
+      min: effect.min,
+      max: effect.max
+    },
+    step: effect.step
+  });
+
+  effectLevelSlider.noUiSlider.set(effect.start);
+};
+
+noUiSlider.create(effectLevelSlider, {
+  range: {
+    min: 0,
+    max: 100
+  },
+  start: 100,
+  step: 1,
+  connect: 'lower'
+});
+
+effectLevelSlider.noUiSlider.on('update', (values, handle) => {
+  const value = Number(values[handle]);
+  const selectedEffect = getSelectedEffect();
+
+  effectLevelValue.value = value;
+
+  applyEffect(selectedEffect, value);
+});
+
+const onEffectChange = (evt) => {
+  const target = evt.target;
+
+  if (!target.matches('.effects__radio')) {
+    return;
+  }
+
+  const effectName = target.value;
+  const effect = EFFECTS[effectName];
+
+  if (effectName === 'none') {
+    resetEffect();
+    return;
+  }
+
+  effectLevel.classList.remove('hidden');
+
+  effectLevelSlider.noUiSlider.updateOptions({
+    range: {
+      min: effect.min,
+      max: effect.max
+    },
+    step: effect.step
+  });
+
+  effectLevelSlider.noUiSlider.set(effect.start);
+
+  effectLevelValue.value = effect.start;
+  applyEffect(effectName, effect.start);
+};
+
+// Сброс настроек редактора
+
+const resetImageSettings = () => {
+  currentScale = SCALE_DEFAULT;
+  updateScale();
+
+  uploadForm.querySelector('#effect-none').checked = true;
+
+  resetEffect();
+};
+
+// Открытие и закрытие формы
+
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -59,7 +251,10 @@ const openUploadForm = () => {
 const closeUploadForm = () => {
   uploadForm.reset();
   uploadInput.value = '';
+
   pristine.reset();
+  resetImageSettings();
+
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
 };
@@ -67,14 +262,19 @@ const closeUploadForm = () => {
 const onUploadInputChange = () => {
   if (uploadInput.files.length > 0) {
     openUploadForm();
+    resetImageSettings();
   }
 };
+
+// Отправка формы
 
 const onFormSubmit = (evt) => {
   if (!pristine.validate()) {
     evt.preventDefault();
   }
 };
+
+// Закрытие по Escape
 
 const onDocumentKeydown = (evt) => {
   if (
@@ -91,10 +291,26 @@ const stopEscapePropagation = (evt) => {
   }
 };
 
+// Обработчики событий
+
 uploadInput.addEventListener('change', onUploadInputChange);
+
 cancelButton.addEventListener('click', closeUploadForm);
+
 uploadForm.addEventListener('submit', onFormSubmit);
+
 document.addEventListener('keydown', onDocumentKeydown);
 
 hashtagsField.addEventListener('keydown', stopEscapePropagation);
 commentField.addEventListener('keydown', stopEscapePropagation);
+
+scaleSmallerButton.addEventListener('click', onScaleSmallerClick);
+scaleBiggerButton.addEventListener('click', onScaleBiggerClick);
+
+effectsList.addEventListener('change', onEffectChange);
+
+// Начальные настройки
+
+scaleValueField.value = `${SCALE_DEFAULT}%`;
+effectLevelValue.value = EFFECTS.none.start;
+effectLevel.classList.add('hidden');
