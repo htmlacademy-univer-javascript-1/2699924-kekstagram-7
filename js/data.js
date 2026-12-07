@@ -39,25 +39,28 @@ const getRandomArrayElement = (elements) =>
   elements[getRandomNumber(0, elements.length - 1)];
 
 const createComment = () => ({
+  id: getRandomNumber(1, 100000),
   avatar: `img/avatar-${getRandomNumber(1, 6)}.svg`,
   name: getRandomArrayElement(NAMES),
   message: getRandomArrayElement(MESSAGES)
 });
+const getPictures = () => Array.from(
+  { length: PHOTO_COUNT },
+  (_, index) => {
+    const commentsCount = getRandomNumber(10, 15);
 
-const getPictures = () => Array.from({ length: PHOTO_COUNT }, (_, index) => {
-  const commentsCount = getRandomNumber(0, 5);
+    const comments = Array.from(
+      { length: commentsCount },
+      () => createComment()
+    );
 
-  const comments = Array.from(
-    { length: commentsCount },
-    () => createComment()
-  );
-
-  return {
-    url: `photos/${index + 1}.jpg`,
-    description: getRandomArrayElement(DESCRIPTIONS),
-    likes: getRandomNumber(15, 200),
-    comments
-  };
-});
+    return {
+      url: `photos/${index + 1}.jpg`,
+      description: getRandomArrayElement(DESCRIPTIONS),
+      likes: getRandomNumber(15, 200),
+      comments
+    };
+  }
+);
 
 export { getPictures };
