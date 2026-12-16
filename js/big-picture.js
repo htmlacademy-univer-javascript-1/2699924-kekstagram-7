@@ -127,13 +127,7 @@ export const setupBigPicture = (photos) => {
 
     evt.preventDefault();
 
-    const pictureElements = Array.from(
-      picturesContainer.querySelectorAll('.picture')
-    );
-
-    const pictureIndex = pictureElements.indexOf(pictureElement);
-
-    const photo = photos[pictureIndex];
+    const photo = photos.find(({ id }) => String(id) === pictureElement.dataset.id);
 
     if (!photo) {
       return;
