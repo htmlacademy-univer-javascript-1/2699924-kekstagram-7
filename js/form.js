@@ -1,7 +1,10 @@
+import { sendPicture } from './api.js';
+import { showMessage } from './message.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
-const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
@@ -10,6 +13,8 @@ const scaleSmallerButton = uploadForm.querySelector('.scale__control--smaller');
 const scaleBiggerButton = uploadForm.querySelector('.scale__control--bigger');
 const scaleValueField = uploadForm.querySelector('.scale__control--value');
 const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const defaultPreview = previewImage.src;
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 
 const effectsList = uploadForm.querySelector('.effects__list');
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
@@ -243,14 +248,35 @@ const resetImageSettings = () => {
 
 // Открытие и закрытие формы
 
-const openUploadForm = () => {
+let previewUrl;
+let uploadController;
+
+const openUploadForm = (file) => {
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
 
-const closeUploadForm = () => {
-  uploadForm.reset();
-  uploadInput.value = '';
+const onFormReset = () => {
+  if (uploadController) {
+    uploadController.abort();
+    uploadController = null;
+    submitButton.disabled = false;
+  }
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    previewImage.src = defaultPreview;
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = '';
+    });
+  }
 
   pristine.reset();
   resetImageSettings();
@@ -261,16 +287,41 @@ const closeUploadForm = () => {
 
 const onUploadInputChange = () => {
   if (uploadInput.files.length > 0) {
-    openUploadForm();
+    openUploadForm(uploadInput.files[0]);
     resetImageSettings();
   }
 };
 
 // Отправка формы
 
-const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+
+  if (submitButton.disabled || !pristine.validate()) {
+    return;
+  }
+
+  const controller = new AbortController();
+  uploadController = controller;
+  submitButton.disabled = true;
+
+  try {
+    await sendPicture(new FormData(uploadForm), controller.signal);
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      showMessage('error');
+    }
+    return;
+  } finally {
+    if (uploadController === controller) {
+      uploadController = null;
+      submitButton.disabled = false;
+    }
+  }
+
+  if (!controller.signal.aborted) {
+    uploadForm.reset();
+    showMessage('success');
   }
 };
 
@@ -281,7 +332,7 @@ const onDocumentKeydown = (evt) => {
     evt.key === 'Escape' &&
     !uploadOverlay.classList.contains('hidden')
   ) {
-    closeUploadForm();
+    uploadForm.reset();
   }
 };
 
@@ -295,7 +346,7 @@ const stopEscapePropagation = (evt) => {
 
 uploadInput.addEventListener('change', onUploadInputChange);
 
-cancelButton.addEventListener('click', closeUploadForm);
+uploadForm.addEventListener('reset', onFormReset);
 
 uploadForm.addEventListener('submit', onFormSubmit);
 

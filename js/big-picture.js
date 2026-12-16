@@ -101,7 +101,7 @@ const openBigPicture = (photo) => {
   likesCount.textContent = photo.likes;
   commentsCount.textContent = photo.comments.length;
 
-  socialAvatar.src = photo.comments[0]?.avatar || 'img/avatar-1.svg';
+  socialAvatar.src = photo.comments.length ? photo.comments[0].avatar : 'img/avatar-1.svg';
   socialAvatar.alt = 'Аватар пользователя';
 
   socialComments.replaceChildren();
