@@ -1184,6 +1184,13 @@ main {
  * Экраны ошибки и успеха загрузки изображения
  */
 
+.pictures-error {
+  padding: 15px 0;
+  text-align: center;
+  color: #ffe753;
+  background-color: #3c3030;
+}
+
 .error,
 .success {
   position: fixed;
@@ -1195,7 +1202,7 @@ main {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
 
   background-color: rgba(0, 0, 0, 0.8);
 }

@@ -1,9 +1,16 @@
-import { getPictures } from './data.js';
+import { getPictures } from './api.js';
 import { renderPictures } from './picture.js';
 import { setupBigPicture } from './big-picture.js';
 import './form.js';
 
-const pictures = getPictures();
+const loadPictures = async () => {
+  try {
+    const pictures = await getPictures();
+    renderPictures(pictures);
+    setupBigPicture(pictures);
+  } catch (error) {
+    document.querySelector('.pictures-error').classList.remove('hidden');
+  }
+};
 
-renderPictures(pictures);
-setupBigPicture(pictures);
+loadPictures();
