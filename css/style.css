@@ -316,6 +316,17 @@ main {
   border: none;
 }
 
+.img-upload__file-error {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 12px;
+  color: #ffe753;
+  background-color: #3c3030;
+}
+
 .img-upload__label {
   position: absolute;
 
@@ -612,7 +623,7 @@ main {
   background-image: url("../img/upload-default-image.jpg");
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 100% auto;
+  background-size: cover;
 
   border: solid 5px transparent;
   border-radius: 5px;

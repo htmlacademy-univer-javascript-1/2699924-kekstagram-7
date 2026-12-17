@@ -3,6 +3,7 @@ import { showMessage } from './message.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
+const fileError = uploadForm.querySelector('.img-upload__file-error');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 
@@ -251,9 +252,8 @@ const resetImageSettings = () => {
 let previewUrl;
 let uploadController;
 
-const openUploadForm = (file) => {
-  previewUrl = URL.createObjectURL(file);
-  previewImage.src = previewUrl;
+const openUploadForm = () => {
+  resetImageSettings();
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = `url("${previewUrl}")`;
   });
@@ -263,6 +263,7 @@ const openUploadForm = (file) => {
 };
 
 const onFormReset = () => {
+  fileError.classList.add('hidden');
   if (uploadController) {
     uploadController.abort();
     uploadController = null;
@@ -285,10 +286,31 @@ const onFormReset = () => {
   document.body.classList.remove('modal-open');
 };
 
-const onUploadInputChange = () => {
-  if (uploadInput.files.length > 0) {
-    openUploadForm(uploadInput.files[0]);
-    resetImageSettings();
+const onUploadInputChange = async () => {
+  const [file] = uploadInput.files;
+  if (!file) {
+    return;
+  }
+
+  fileError.classList.add('hidden');
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+
+  try {
+    await previewImage.decode();
+  } catch (error) {
+    if (uploadInput.files[0] === file) {
+      uploadForm.reset();
+      fileError.classList.remove('hidden');
+    }
+    return;
+  }
+
+  if (uploadInput.files[0] === file) {
+    openUploadForm();
   }
 };
 
