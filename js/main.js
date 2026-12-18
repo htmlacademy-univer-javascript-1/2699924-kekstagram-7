@@ -1,17 +1,18 @@
 import { getPictures } from './api.js';
-import { renderPictures } from './picture.js';
-import { setupBigPicture } from './big-picture.js';
+import { renderPictures, setupGallery } from './picture.js';
 import { setupFilters } from './filters.js';
 import './form.js';
+
+const showPictures = setupFilters(renderPictures);
 
 const loadPictures = async () => {
   try {
     const pictures = await getPictures();
-    renderPictures(pictures);
-    setupBigPicture(pictures);
-    setupFilters(pictures, renderPictures);
+    setupGallery(pictures);
+    showPictures(pictures);
   } catch (error) {
-    document.querySelector('.pictures-error').classList.remove('hidden');
+    const errorTemplate = document.querySelector('#data-error');
+    errorTemplate.after(errorTemplate.content.cloneNode(true));
   }
 };
 

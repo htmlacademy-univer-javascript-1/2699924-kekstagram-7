@@ -1,8 +1,24 @@
+import { openBigPicture } from './big-picture.js';
+
 const picturesContainer = document.querySelector('.pictures');
 
 const pictureTemplate = document.querySelector('#picture')
   .content
   .querySelector('.picture');
+
+const setupGallery = (pictures) => {
+  const picturesById = new Map(pictures.map((picture) => [String(picture.id), picture]));
+
+  const onPicturesClick = (evt) => {
+    const link = evt.target.closest('.picture');
+    if (link) {
+      evt.preventDefault();
+      openBigPicture(picturesById.get(link.dataset.id));
+    }
+  };
+
+  picturesContainer.addEventListener('click', onPicturesClick);
+};
 
 const renderPictures = (pictures) => {
   const fragment = document.createDocumentFragment();
@@ -22,11 +38,11 @@ const renderPictures = (pictures) => {
     likesCount.textContent = likes;
     commentsCount.textContent = comments.length;
 
-    fragment.appendChild(pictureElement);
+    fragment.append(pictureElement);
   });
 
   picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
-  picturesContainer.appendChild(fragment);
+  picturesContainer.append(fragment);
 };
 
-export { renderPictures };
+export { renderPictures, setupGallery };
