@@ -5,6 +5,7 @@ const RENDER_DELAY = 500;
 const ACTIVE_CLASS = 'img-filters__button--active';
 
 const filters = document.querySelector('.img-filters');
+let activeButton = filters.querySelector(`.${ACTIVE_CLASS}`);
 
 const getRandomPictures = (pictures) => {
   const remaining = pictures.slice();
@@ -30,23 +31,31 @@ const getFilteredPictures = (pictures, filterId) => {
   }
 };
 
-const setupFilters = (pictures, renderPictures) => {
+const setupFilters = (renderPictures) => {
+  let pictures = [];
   const updatePictures = debounce((filterId) => {
     renderPictures(getFilteredPictures(pictures, filterId));
   }, RENDER_DELAY);
 
-  filters.addEventListener('click', (evt) => {
+  const onFiltersClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
     if (!button) {
       return;
     }
 
-    filters.querySelector(`.${ACTIVE_CLASS}`).classList.remove(ACTIVE_CLASS);
-    button.classList.add(ACTIVE_CLASS);
+    activeButton.classList.remove(ACTIVE_CLASS);
+    activeButton = button;
+    activeButton.classList.add(ACTIVE_CLASS);
     updatePictures(button.id);
-  });
+  };
 
-  filters.classList.remove('img-filters--inactive');
+  filters.addEventListener('click', onFiltersClick);
+
+  return (loadedPictures) => {
+    pictures = loadedPictures;
+    renderPictures(pictures);
+    filters.classList.remove('img-filters--inactive');
+  };
 };
 
 export { setupFilters };

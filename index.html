@@ -26,9 +26,11 @@
     </section>
 
     <!-- Контейнер для изображений от других пользователей -->
-    <p class="pictures-error container hidden" role="alert">
-      Не удалось загрузить фотографии. Попробуйте обновить страницу.
-    </p>
+    <template id="data-error">
+      <p class="data-error pictures-error container" role="alert">
+        Не удалось загрузить фотографии. Попробуйте обновить страницу.
+      </p>
+    </template>
     <section class="pictures container">
       <h2 class="pictures__title visually-hidden">Фотографии других пользователей</h2>
 
@@ -92,8 +94,7 @@
                   <fieldset class="img-upload__effect-level effect-level">
                     <input
                       class="effect-level__value"
-                      type="number"
-                      step="any"
+                      type="hidden"
                       name="effect-level"
                       value="100"
                     >
@@ -176,7 +177,6 @@
                       class="text__description"
                       name="description"
                       placeholder="Ваш комментарий..."
-                      maxlength="140"
                     ></textarea>
                   </div>
                 </fieldset>
@@ -209,9 +209,7 @@
           </div>
 
           <!-- Комментарии к изображению -->
-          <div class="social__comment-count">
-            5 из <span class="comments-count">125</span> комментариев
-          </div>
+          <div class="social__comment-count"><span class="social__comment-shown-count">5</span> из <span class="comments-count">125</span> комментариев</div>
 
           <ul class="social__comments">
             <li class="social__comment">
@@ -298,7 +296,7 @@
   </template>
 
   <!-- Библиотеки -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pristinejs/1.1.0/pristine.min.js"></script>
+  <script src="vendor/pristine.min.js"></script>
   <script src="vendor/nouislider/nouislider.js"></script>
 
   <!-- Главный модуль -->

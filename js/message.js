@@ -1,29 +1,37 @@
+import { isEscapeKey } from './util.js';
+
+const templates = {
+  error: document.querySelector('#error'),
+  success: document.querySelector('#success')
+};
+
 const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
-  const message = template.content.firstElementChild.cloneNode(true);
+  const message = templates[type].content.firstElementChild.cloneNode(true);
   const button = message.querySelector('button');
   const previousFocus = document.activeElement;
+  const controller = new AbortController();
 
-  function closeMessage() {
+  const closeMessage = () => {
+    controller.abort();
     message.remove();
-    document.removeEventListener('keydown', onMessageKeydown, true);
     previousFocus.focus();
-  }
+  };
 
-  function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
+  const onDocumentKeydown = (evt) => {
+    if (isEscapeKey(evt)) {
       evt.stopPropagation();
       closeMessage();
     }
-  }
+  };
 
-  message.addEventListener('click', (evt) => {
+  const onMessageClick = (evt) => {
     if (evt.target === message || evt.target === button) {
       closeMessage();
     }
-  });
+  };
 
-  document.addEventListener('keydown', onMessageKeydown, true);
+  message.addEventListener('click', onMessageClick);
+  document.addEventListener('keydown', onDocumentKeydown, { capture: true, signal: controller.signal });
   document.body.append(message);
   button.focus();
 };
