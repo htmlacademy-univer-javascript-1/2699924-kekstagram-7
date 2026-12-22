@@ -20,11 +20,15 @@ const setupEditor = (form, image) => {
   const level = form.querySelector('.img-upload__effect-level');
   const valueField = level.querySelector('.effect-level__value');
   const slider = level.querySelector('.effect-level__slider');
-  let scale = SCALE_MAX;
   let effect = EFFECTS.none;
 
+  const getScale = () => {
+    const value = Number.parseInt(scaleField.value, 10);
+    return Number.isNaN(value) ? SCALE_MAX : value;
+  };
+
   const setScale = (value) => {
-    scale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, value));
+    const scale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, value));
     scaleField.value = `${scale}%`;
     image.style.transform = `scale(${scale / SCALE_MAX})`;
   };
@@ -47,11 +51,13 @@ const setupEditor = (form, image) => {
   };
 
   const onEffectChange = (evt) => setEffect(evt.target.value);
-  const onSmallerClick = () => setScale(scale - SCALE_STEP);
-  const onBiggerClick = () => setScale(scale + SCALE_STEP);
+  const onScaleChange = () => setScale(getScale());
+  const onSmallerClick = () => setScale(getScale() - SCALE_STEP);
+  const onBiggerClick = () => setScale(getScale() + SCALE_STEP);
 
   noUiSlider.create(slider, { ...getSliderOptions(), connect: 'lower' });
   slider.noUiSlider.on('update', onSliderUpdate);
+  scaleField.addEventListener('change', onScaleChange);
   smallerButton.addEventListener('click', onSmallerClick);
   biggerButton.addEventListener('click', onBiggerClick);
   effectsList.addEventListener('change', onEffectChange);
